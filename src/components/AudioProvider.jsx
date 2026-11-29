@@ -11,10 +11,10 @@ export const AudioProvider = ({ children }) => {
 
     const playBgm = () => {
         if (!bgmRef.current) {
-            bgmRef.current = new Audio('/bgm_reason.mp3');
+            bgmRef.current = new Audio('/photograph.mp3');
             bgmRef.current.loop = true;
         }
-        
+
         bgmRef.current.muted = isMutedRef.current;
         bgmRef.current.volume = 0.4;
 
@@ -55,7 +55,7 @@ export const AudioProvider = ({ children }) => {
             if (!AudioContext) return;
             audioCtxRef.current = new AudioContext();
         }
-        
+
         const ctx = audioCtxRef.current;
         if (ctx.state === 'suspended') {
             ctx.resume();
@@ -121,18 +121,18 @@ export const AudioProvider = ({ children }) => {
             }
             const noise = ctx.createBufferSource();
             noise.buffer = buffer;
-            
+
             const filter = ctx.createBiquadFilter();
             filter.type = 'bandpass';
             filter.frequency.value = 1000;
-            
+
             noise.connect(filter);
             filter.connect(gain);
-            
+
             gain.gain.setValueAtTime(0, t);
             gain.gain.linearRampToValueAtTime(volume * 0.15, t + 0.1);
             gain.gain.exponentialRampToValueAtTime(0.01, t + 0.5);
-            
+
             noise.start(t);
             noise.stop(t + 0.5);
         }

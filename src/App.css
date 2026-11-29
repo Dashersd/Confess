@@ -273,6 +273,14 @@
   transition: all 0.5s ease;
 }
 
+.letter-paragraph {
+  margin-bottom: 1.1rem;
+}
+
+.letter-closing {
+  margin-bottom: 0.2rem;
+}
+
 .pulse-impact {
   box-shadow: 0 0 100px rgba(255, 143, 163, 0.9) !important;
 }

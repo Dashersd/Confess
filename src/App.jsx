@@ -32,50 +32,16 @@ const AppContent = () => {
   ];
 
   const confessionScript = [
-    "To the Girl Who Has Stayed in My Heart for Three Years,",
-    "Hi, baby. ❤️",
-    "There’s something I’ve been wanting to tell you for a very long time, something I’ve kept in my heart since the day we first met online three years ago.",
-    "It's funny how someone you’ve never met in person can become someone so special to you.",
-    "We’ve never stood in front of each other, never had the chance to look into each other’s eyes in real life, and never shared the kind of moments that most people would consider the beginning of something beautiful.",
-    "Yet, somehow, you became someone I couldn’t easily forget.",
-    "I never planned to fall for you. It just happened.",
-    "Maybe it was the way we talked, the way your presence made my days feel a little lighter, or the simple happiness I felt whenever I got the chance to hear from you.",
-    "I don't know exactly when my feelings started growing, but I know that somewhere along the way, you became more than just a girl I met online.",
-    "You became someone I genuinely cared about.",
-    "Three years have passed, and a lot of things have changed since then.",
-    "There were words I wanted to say but never had the courage to express, feelings I kept to myself because I didn't know how you would receive them, and moments when I wondered what would have happened if I had been honest with you from the very beginning.",
-    "Maybe I was afraid of changing what we had.",
-    "Maybe I was afraid that telling you how I felt would make things different between us.",
-    "So, instead of saying everything I wanted to say, I kept those feelings quietly in my heart.",
-    "But today, I want you to know.",
-    "I like you. I really do.",
-    "And it's not because I have created some perfect image of you in my mind.",
-    "I know that talking online doesn't mean I know every part of who you are.",
-    "There are still so many things about you that I have yet to discover, stories I haven't heard, and moments we haven't shared.",
-    "But the feelings I have for you are genuine, and I would love the chance to know you more, beyond the screens that have kept us apart.",
-    "I don't know what you feel about me, and I don't want you to feel pressured to give me an answer or to feel the same way just because I'm finally telling you this.",
-    "I'm not writing this letter because I expect something in return.",
-    "I simply want to be honest with you about something that has been a part of my heart for the past three years.",
-    "If there's one thing I wish for, it's the chance to meet you someday.",
-    "To finally see the person behind the voice and the messages that have become so familiar to me.",
-    "To share a conversation without a screen between us and create memories that we can look back on someday.",
-    "I don't know when that day will come, but it's something I quietly hope for.",
-    "Until then, I'm grateful that our paths crossed, even if it was only through a screen.",
-    "Out of all the people I could have met, somehow, I met you.",
-    "And even though I never expected to develop feelings for someone I hadn't met in person, here I am, three years later, still wanting you to know how much you've come to mean to me.",
-    "Thank you for being you.",
-    "Thank you for the conversations, the little moments, and for being there.",
-    "You might not realize how much those simple things have meant to me, but they have stayed with me longer than you might imagine.",
-    "I don't know what the future holds for us.",
-    "Maybe our paths will bring us closer, or maybe life will take us in different directions.",
-    "Whatever happens, I don't regret meeting you, and I don't regret the feelings I've developed for you.",
-    "Because sometimes, the most unexpected people leave the deepest impressions on our hearts, even before we ever get the chance to meet them.",
-    "And you, baby, are one of those people for me.",
-    "I just wanted you to know that somewhere, three years ago, a boy met a girl online, and without ever meeting her in person, he found himself falling for her.",
-    "That boy was me.",
-    "And this letter is everything I wish I had told you back then.",
-    "With all my sincerity,",
-    "The boy who fell for you three years ago. ❤️"
+    "Hello Baby,",
+    "I don't know how to say this perfectly, but I want to be honest with you about how I feel.",
+    "Since January, we've been talking and slowly getting to know each other. Now that it's November, I realize how much you have become someone special to me. Even though we're far away and have only talked through an online platform, my feelings for you are genuine.",
+    "I also want to apologize for the times when we didn't talk much. Sometimes, things get busy, and I know I haven't always been present. But please don't think that it means I've forgotten about you or stopped caring.",
+    "I want you to know that I genuinely like you for who you are. I'm not here to rush you or make you feel pressured. I just want to be honest about my feelings and show you that my intentions are sincere.",
+    "I cannot promise that the distance will be easy, but I can promise to be patient, understanding, and willing to take things one step at a time.",
+    "I hope that someday, we can finally meet, see each other in person, and create memories beyond our online conversations.",
+    "Until that day comes, I just want you to know that someone far away genuinely cares about you.",
+    "With sincerity,",
+    "Dash"
   ];
 
   const handleMouseMove = useCallback((e) => {
@@ -85,7 +51,7 @@ const AppContent = () => {
         setFinalMessageVisible(true);
       }, 12000);
     }
-    
+
     // Update mouse position for the glow breathing effect
     if (e.clientX && e.clientY) {
       setMousePos({
@@ -146,7 +112,7 @@ const AppContent = () => {
 
   const letterRef = useRef(null);
 
-  // Auto-scroll the letter to bottom as new lines appear
+  // Auto-scroll the letter to bottom as new lines appear and as text is typed
   useEffect(() => {
     if (letterRef.current) {
       letterRef.current.scrollTo({
@@ -156,6 +122,17 @@ const AppContent = () => {
     }
   }, [activeConfessionLines]);
 
+  useEffect(() => {
+    if (!letterRef.current) return;
+    const observer = new MutationObserver(() => {
+      if (letterRef.current) {
+        letterRef.current.scrollTop = letterRef.current.scrollHeight;
+      }
+    });
+    observer.observe(letterRef.current, { childList: true, subtree: true, characterData: true });
+    return () => observer.disconnect();
+  }, [scene]);
+
   const handleTypeComplete = () => {
     if (confessionLineIdx < confessionScript.length - 1) {
       setTimeout(() => {
@@ -164,7 +141,11 @@ const AppContent = () => {
         setConfessionLineIdx(nextIdx);
         setActiveConfessionLines(prev => [...prev, nextLine]);
 
-        if (nextLine === "I like you. I really do." || nextLine === "I like you.") {
+        if (
+          nextLine.includes("I genuinely like you") ||
+          nextLine === "I like you. I really do." ||
+          nextLine === "I like you."
+        ) {
           setConfessionPeak(true);
           playBgm();
           playSfx('sfx_heartbeat', 0.25);
@@ -211,25 +192,25 @@ const AppContent = () => {
 
   const petals = useMemo(() => {
     let arr = prevPetalsRef.current;
-    
+
     if (arr.length > petalIntensity) {
-        arr = arr.slice(0, petalIntensity);
+      arr = arr.slice(0, petalIntensity);
     } else if (arr.length < petalIntensity) {
-        const added = Array.from({ length: petalIntensity - arr.length }).map(() => ({
-            id: Math.random(),
-            left: `${Math.random() * 100}vw`,
-            animationDelay: `-${Math.random() * 5}s`,
-            opacity: 0.4 + Math.random() * 0.4,
-            scale: 0.5 + Math.random()
-        }));
-        arr = [...arr, ...added];
+      const added = Array.from({ length: petalIntensity - arr.length }).map(() => ({
+        id: Math.random(),
+        left: `${Math.random() * 100}vw`,
+        animationDelay: `-${Math.random() * 5}s`,
+        opacity: 0.4 + Math.random() * 0.4,
+        scale: 0.5 + Math.random()
+      }));
+      arr = [...arr, ...added];
     }
-    
+
     arr = arr.map(p => ({
-        ...p,
-        animationDuration: `${(8 + Math.random() * 6) / petalSpeed}s`
+      ...p,
+      animationDuration: `${(8 + Math.random() * 6) / petalSpeed}s`
     }));
-    
+
     prevPetalsRef.current = arr;
     return arr;
   }, [petalIntensity, petalSpeed]);
@@ -252,19 +233,19 @@ const AppContent = () => {
 
   return (
     <div className={`app-main ${yesStep === 'held' ? 'warm-peach' : ''}`}>
-      <button 
-        onClick={(e) => { e.stopPropagation(); toggleMute(); }} 
+      <button
+        onClick={(e) => { e.stopPropagation(); toggleMute(); }}
         style={{ position: 'fixed', top: '1rem', right: '1rem', zIndex: 1000, background: 'rgba(255,255,255,0.3)', border: 'none', borderRadius: '50%', width: '40px', height: '40px', cursor: 'pointer', fontSize: '1.2rem', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
         title={isMuted ? "Unmute Music" : "Mute Music"}
       >
         {isMuted ? '🔇' : '🔊'}
       </button>
-      
+
       <CursorTrail />
       <ParticleBackground count={40} color="rgba(255, 183, 197, 0.5)" />
-      
-      <div 
-        className={`glow-breathing ${confessionPeak ? 'pulse-active' : ''}`} 
+
+      <div
+        className={`glow-breathing ${confessionPeak ? 'pulse-active' : ''}`}
         style={{ '--mouse-x': `${mousePos.x}%`, '--mouse-y': `${mousePos.y}%` }}
       />
       <div className="vignette" />
@@ -317,15 +298,12 @@ const AppContent = () => {
                   text={line}
                   speed={35}
                   onComplete={idx === confessionLineIdx ? handleTypeComplete : null}
-                  className={
-                    line === "I like you. I really do." ||
-                    line === "I like you." ||
-                    line === "That boy was me." ||
-                    line.startsWith("To the Girl Who Has Stayed") ||
-                    line.startsWith("The boy who fell for you")
-                      ? "accent-line"
-                      : ""
-                  }
+                  className={`letter-paragraph ${line.includes("I genuinely like you for who you are") ||
+                    line.startsWith("Hello Baby") ||
+                    line === "Dash"
+                    ? "accent-line"
+                    : ""
+                    } ${line === "With sincerity," ? "letter-closing" : ""}`}
                 />
               ))}
             </div>
