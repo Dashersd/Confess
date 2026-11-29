@@ -1,46 +1,42 @@
-import React, { useMemo } from 'react';
+import React, { useState } from 'react';
 
-const Confetti = ({ count = 40 }) => {
-    const confettiPieces = useMemo(() => {
-        return Array.from({ length: count }).map((_, i) => {
-            const size = Math.random() * 16 + 12; // 12px to 28px
-            const colors = ['#ff8fa3', '#ffb3c1', '#fb6f92', '#ffffff', '#ffccd5'];
-            return {
-                id: i,
-                left: `${Math.random() * 100}%`,
-                fontSize: `${size}px`,
-                color: colors[Math.floor(Math.random() * colors.length)],
-                opacity: 0.8 + Math.random() * 0.2,
-                transform: `rotate(${Math.random() * 360}deg)`,
-                animation: `confettiFall ${3 + Math.random() * 4}s linear infinite`,
-                animationDelay: `-${Math.random() * 5}s`
-            };
-        });
-    }, [count]);
+const createConfettiPieces = (count) => {
+    const colors = ['#ff8fa3', '#ffb3c1', '#fb6f92', '#ffffff', '#ffccd5'];
+    return Array.from({ length: count }).map((_, i) => {
+        const size = Math.random() * 14 + 10;
+        return {
+            id: i,
+            left: `${Math.random() * 100}%`,
+            fontSize: `${size}px`,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            opacity: 0.65 + Math.random() * 0.3,
+            animationDuration: `${4.5 + Math.random() * 4}s`,
+            animationDelay: `-${Math.random() * 6}s`
+        };
+    });
+};
+
+const Confetti = ({ count = 55 }) => {
+    const [confettiPieces] = useState(() => createConfettiPieces(count));
 
     return (
-        <div className="confetti-layer" style={{ position: 'fixed', inset: 0, pointerEvents: 'none', zIndex: 10 }}>
+        <div className="confetti-layer" aria-hidden="true">
             {confettiPieces.map((piece) => (
-                <div key={piece.id} className="confetti-piece" style={{
-                    position: 'absolute',
-                    top: '-10%',
-                    left: piece.left,
-                    fontSize: piece.fontSize,
-                    color: piece.color,
-                    opacity: piece.opacity,
-                    transform: piece.transform,
-                    animation: piece.animation,
-                    animationDelay: piece.animationDelay
-                }}>
+                <div
+                    key={piece.id}
+                    className="confetti-piece"
+                    style={{
+                        left: piece.left,
+                        fontSize: piece.fontSize,
+                        color: piece.color,
+                        opacity: piece.opacity,
+                        animationDuration: piece.animationDuration,
+                        animationDelay: piece.animationDelay
+                    }}
+                >
                     ❤
                 </div>
             ))}
-            <style>{`
-                @keyframes confettiFall {
-                    0% { transform: translateY(0vh) rotate(0deg); }
-                    100% { transform: translateY(110vh) rotate(720deg); }
-                }
-            `}</style>
         </div>
     );
 };

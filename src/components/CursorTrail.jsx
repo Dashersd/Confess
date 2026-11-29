@@ -3,56 +3,72 @@ import React, { useEffect, useRef } from 'react';
 const CursorTrail = () => {
     const canvasRef = useRef(null);
     const particles = useRef([]);
-    const mouse = useRef({ x: -100, y: -100 });
 
     useEffect(() => {
         const canvas = canvasRef.current;
+        if (!canvas) return;
         const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+
         let animationFrameId;
 
         const resize = () => {
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            canvas.width = window.innerWidth * dpr;
+            canvas.height = window.innerHeight * dpr;
+            canvas.style.width = `${window.innerWidth}px`;
+            canvas.style.height = `${window.innerHeight}px`;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         };
 
-        window.addEventListener('resize', resize);
-        resize();
-
-        const handleMouseMove = (e) => {
-            mouse.current.x = e.clientX;
-            mouse.current.y = e.clientY;
-            
-            // Add a few particles on movement
+        const spawnParticles = (x, y) => {
+            if (typeof x !== 'number' || typeof y !== 'number') return;
             for (let i = 0; i < 2; i++) {
                 particles.current.push({
-                    x: e.clientX,
-                    y: e.clientY,
-                    vx: (Math.random() - 0.5) * 2,
-                    vy: (Math.random() - 0.5) * 2 - 1, // slight upward drift
+                    x,
+                    y,
+                    vx: (Math.random() - 0.5) * 1.6,
+                    vy: (Math.random() - 0.5) * 1.6 - 0.8,
                     life: 1,
-                    size: Math.random() * 3 + 1,
-                    color: `hsla(${340 + Math.random() * 30}, 100%, 80%, 1)`
+                    size: Math.random() * 2.8 + 1.2,
+                    hue: 340 + Math.random() * 25
                 });
+            }
+            if (particles.current.length > 80) {
+                particles.current.splice(0, particles.current.length - 80);
             }
         };
 
-        window.addEventListener('mousemove', handleMouseMove);
-        window.addEventListener('touchmove', (e) => handleMouseMove(e.touches[0]));
+        const handleMouseMove = (e) => {
+            spawnParticles(e.clientX, e.clientY);
+        };
+
+        const handleTouchMove = (e) => {
+            const touch = e.touches && e.touches[0];
+            if (touch) {
+                spawnParticles(touch.clientX, touch.clientY);
+            }
+        };
+
+        window.addEventListener('resize', resize);
+        window.addEventListener('mousemove', handleMouseMove, { passive: true });
+        window.addEventListener('touchmove', handleTouchMove, { passive: true });
+        resize();
 
         const animate = () => {
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            
-            particles.current = particles.current.filter(p => p.life > 0);
-            
+            ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+
+            particles.current = particles.current.filter(p => p.life > 0.02);
+
             particles.current.forEach(p => {
                 p.x += p.vx;
                 p.y += p.vy;
-                p.life -= 0.02; // Fade out
-                p.size *= 0.95; // Shrink
-                
+                p.life -= 0.022;
+                p.size *= 0.96;
+
                 ctx.beginPath();
                 ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-                ctx.fillStyle = p.color.replace(', 1)', `, ${p.life})`);
+                ctx.fillStyle = `hsla(${p.hue}, 95%, 78%, ${Math.max(p.life, 0)})`;
                 ctx.fill();
             });
 
@@ -64,6 +80,7 @@ const CursorTrail = () => {
         return () => {
             window.removeEventListener('resize', resize);
             window.removeEventListener('mousemove', handleMouseMove);
+            window.removeEventListener('touchmove', handleTouchMove);
             cancelAnimationFrame(animationFrameId);
         };
     }, []);
@@ -71,10 +88,10 @@ const CursorTrail = () => {
     return (
         <canvas
             ref={canvasRef}
+            aria-hidden="true"
             style={{
                 position: 'fixed',
-                top: 0,
-                left: 0,
+                inset: 0,
                 pointerEvents: 'none',
                 zIndex: 9999
             }}

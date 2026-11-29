@@ -8,25 +8,38 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
+      devOptions: {
+        enabled: true
+      },
       includeAssets: ['apple-touch-icon.png', 'pwa-192x192.png', 'pwa-512x512.png'],
       manifest: {
-        name: 'Confession',
-        short_name: 'Confession',
-        description: 'A romantic confession app',
-        theme_color: '#0a0a0a',
-        background_color: '#0a0a0a',
+        id: '/',
+        name: 'For You — A Letter From Afar',
+        short_name: 'For You',
+        description: 'A quiet romantic confession letter from across the miles',
+        start_url: '/',
+        scope: '/',
+        theme_color: '#ffe5ec',
+        background_color: '#ffe5ec',
         display: 'standalone',
         icons: [
           {
-            src: 'pwa-192x192.png',
+            src: '/pwa-192x192.png',
             sizes: '192x192',
-            type: 'image/png'
+            type: 'image/png',
+            purpose: 'any'
           },
           {
-            src: 'pwa-512x512.png',
+            src: '/pwa-512x512.png',
             sizes: '512x512',
             type: 'image/png',
-            purpose: 'any maskable'
+            purpose: 'any'
+          },
+          {
+            src: '/pwa-512x512.png',
+            sizes: '512x512',
+            type: 'image/png',
+            purpose: 'maskable'
           }
         ]
       }
